@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>控制问题</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+            max-width: 920px;
+            margin: 36px auto;
+            padding: 0 20px 48px;
+            line-height: 1.75;
+            color: #222;
+            background: #f7f8fa;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #111827;
+        }
+
+        h2 {
+            font-size: 22px;
+            margin-top: 0;
+            color: #111827;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .intro {
+            background: #ffffff;
+            border-left: 5px solid #2f6feb;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .intro p {
+            margin: 6px 0;
+        }
+
+        .progress {
+            display: inline-block;
+            margin-bottom: 14px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #2f6feb;
+            background: #eef4ff;
+            border: 1px solid #c9ddff;
+        }
+
+        .question-block {
+            border: 1px solid #d9dce3;
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .question-block.wrong {
+            border-color: #b00020;
+            background: #fff5f6;
+        }
+
+        .info-block {
+            border: 1px solid #c9ddff;
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            background: #f8fbff;
+            color: #1f2937;
+        }
+
+        .question-title {
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #111827;
+        }
+
+        .sub-question {
+            margin-top: 14px;
+        }
+
+        label {
+            display: block;
+            margin: 7px 0;
+            cursor: pointer;
+        }
+
+        input[type="radio"] {
+            margin-right: 8px;
+        }
+
+        input[type="text"] {
+            font-size: 16px;
+            padding: 9px 10px;
+            width: 180px;
+            max-width: 100%;
+            border: 1px solid #c7cad1;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #2f6feb;
+            box-shadow: 0 0 0 3px rgba(47, 111, 235, 0.12);
+        }
+
+        .error-msg {
+            display: none;
+            color: #b00020;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .success-msg {
+            display: none;
+            color: #067647;
+            font-weight: 700;
+            margin-top: 18px;
+            padding: 13px 16px;
+            background: #ecfdf3;
+            border: 1px solid #8fd19e;
+            border-radius: 10px;
+        }
+
+        .general-error-msg {
+            display: none;
+            color: #b00020;
+            font-weight: 700;
+            margin-top: 18px;
+            padding: 13px 16px;
+            background: #fff5f6;
+            border: 1px solid #f1aeb5;
+            border-radius: 10px;
+        }
+
+        .button-row {
+            margin-top: 22px;
+        }
+
+        button {
+            font-size: 16px;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: transform 0.08s ease, opacity 0.12s ease;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .check-btn {
+            background: #2f6feb;
+            color: white;
+        }
+
+        .continue-btn {
+            display: none;
+            margin-left: 10px;
+            background: #067647;
+            color: white;
+        }
+
+        .back-btn {
+            background: #6b7280;
+            color: white;
+            margin-right: 10px;
+        }
+
+        .hint {
+            color: #555;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        .finish-page {
+            min-height: 70vh;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .finish-page.active {
+            display: flex;
+        }
+
+        .finish-message {
+            font-size: 30px;
+            font-weight: 800;
+            color: #067647;
+            background: #ffffff;
+            border: 1px solid #8fd19e;
+            border-radius: 18px;
+            padding: 34px 38px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        @media (max-width: 640px) {
+            body {
+                margin: 20px auto;
+                padding: 0 14px 40px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+
+            .question-block,
+            .info-block {
+                padding: 15px;
+            }
+
+            button {
+                width: 100%;
+                margin: 8px 0 0 0 !important;
+            }
+
+            .finish-message {
+                font-size: 24px;
+                padding: 28px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>控制问题</h1>
+
+    <!-- ===================== 控制问题 1：无投票阶段 ===================== -->
+    <section id="page1" class="page active">
+        <div class="progress">第 1 部分 / 共 3 部分：无投票阶段</div>
+
+        <div class="intro">
+            <h2>控制问题 1</h2>
+            <p>为了帮助您更好地了解实验规则，请回答以下控制问题。部分题目请在输入框中输入计算结果，单位为财富点数。</p>
+            <p>在无投票阶段，每回合的初始财富均为 <strong>35</strong>。假设您的编号是 <strong>3</strong>，并和标号分别为 <strong>1、4</strong> 的参与者互动。</p>
+            <p>点击“检查答案”后，系统只会提示回答有误的题目，不会显示正确答案。所有问题回答正确后，才可以进入第 2 部分。</p>
+        </div>
+
+        <div class="question-block" id="p1-q1-block">
+            <div class="question-title">1、你_____加入更大的社区：</div>
+            <label><input type="radio" name="p1-q1" value="A"> A、可以</label>
+            <label><input type="radio" name="p1-q1" value="B"> B、不可以</label>
+            <div class="error-msg" id="p1-q1-error">第1题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p1-q2-block">
+            <div class="question-title">2、你_____与标号为 2 的参与者互动：</div>
+            <label><input type="radio" name="p1-q2" value="A"> A、可能</label>
+            <label><input type="radio" name="p1-q2" value="B"> B、不可能</label>
+            <div class="error-msg" id="p1-q2-error">第2题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p1-q3-block">
+            <div class="question-title">3、两个社区的乘数为：</div>
+            <input type="text" id="p1-q3" inputmode="decimal" placeholder="请输入数字">
+            <div class="error-msg" id="p1-q3-error">第3题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p1-q4-block">
+            <div class="question-title">4、假设你和 1、4 均未向 3-1、3-4 社区做任何贡献，你最终的收益为：</div>
+            <input type="text" id="p1-q4" inputmode="decimal" placeholder="请输入数字">
+            <div class="error-msg" id="p1-q4-error">第4题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p1-q5-block">
+            <div class="question-title">5、假设 1、4 均未向 3-1、3-4 社区做任何贡献，你向 3-1 社区贡献 10 财富，你最终的收益为：</div>
+            <input type="text" id="p1-q5" inputmode="decimal" placeholder="请输入数字">
+            <div class="error-msg" id="p1-q5-error">第5题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p1-q6-block">
+            <div class="question-title">6、假设 1、4 均未向 3-1、3-4 社区做任何贡献，你向 3-1 社区贡献 20 财富，你最终的收益为：</div>
+            <input type="text" id="p1-q6" inputmode="decimal" placeholder="请输入数字">
+            <div class="error-msg" id="p1-q6-error">第6题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p1-q7-block">
+            <div class="question-title">7、假设 1、4 均未向 3-1、3-4 社区做任何贡献，你向 3-1 社区贡献 10 财富、向 3-4 社区贡献 10 财富，你最终的收益为：</div>
+            <input type="text" id="p1-q7" inputmode="decimal" placeholder="请输入数字">
+            <div class="error-msg" id="p1-q7-error">第7题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p1-q8-block">
+            <div class="question-title">8、从上述计算可以发现：</div>
+
+            <div class="sub-question">
+                <strong>在其他人贡献相同时，你贡献得越多，你的收益：</strong>
+                <label><input type="radio" name="p1-q8a" value="A"> A、越高</label>
+                <label><input type="radio" name="p1-q8a" value="B"> B、不变</label>
+                <label><input type="radio" name="p1-q8a" value="C"> C、越低</label>
+            </div>
+
+            <div class="sub-question">
+                <strong>并且当你对两个社区的总贡献不变时，不同的分配方式_____影响你的最终收益：</strong>
+                <label><input type="radio" name="p1-q8b" value="A"> A、会</label>
+                <label><input type="radio" name="p1-q8b" value="B"> B、不会</label>
+            </div>
+
+            <div class="error-msg" id="p1-q8-error">第8题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p1-q9-block">
+            <div class="question-title">9、假设你向 3-1、3-4 社区均贡献 10 财富，1 向 3-1 社区贡献 10 财富，4 未向 3-4 社区贡献财富，你最终的收益为：</div>
+            <input type="text" id="p1-q9" inputmode="decimal" placeholder="请输入数字">
+            <div class="error-msg" id="p1-q9-error">第9题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p1-q10-block">
+            <div class="question-title">10、假设你向 3-1、3-4 社区均贡献 10 财富，1 向 3-1 社区贡献 10 财富，4 向 3-4 社区贡献 10 财富，你最终的收益为：</div>
+            <input type="text" id="p1-q10" inputmode="decimal" placeholder="请输入数字">
+            <div class="error-msg" id="p1-q10-error">第10题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p1-q11-block">
+            <div class="question-title">11、从上述计算可以发现，在你的贡献相同时，别人投入你所在社区的贡献越多，你的收益：</div>
+            <label><input type="radio" name="p1-q11" value="A"> A、越高</label>
+            <label><input type="radio" name="p1-q11" value="B"> B、不变</label>
+            <label><input type="radio" name="p1-q11" value="C"> C、越低</label>
+            <div class="error-msg" id="p1-q11-error">第11题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p1-q12-block">
+            <div class="question-title">12、你和其他人投入社区的贡献越多，你们的总收益：</div>
+            <label><input type="radio" name="p1-q12" value="A"> A、越高</label>
+            <label><input type="radio" name="p1-q12" value="B"> B、不变</label>
+            <label><input type="radio" name="p1-q12" value="C"> C、越低</label>
+            <div class="error-msg" id="p1-q12-error">第12题有误，请重新检查。</div>
+        </div>
+
+        <div class="button-row">
+            <button type="button" class="check-btn" id="p1-check-btn">检查答案</button>
+            <button type="button" class="continue-btn" id="p1-continue-btn">继续进入控制问题 2</button>
+        </div>
+
+        <div class="general-error-msg" id="p1-general-error-msg">
+            仍有题目回答有误，请根据提示重新检查。
+        </div>
+
+        <div class="success-msg" id="p1-success-msg">
+            控制问题 1 已全部回答正确，请点击“继续进入控制问题 2”。
+        </div>
+    </section>
+
+
+    <!-- ===================== 控制问题 2：有投票阶段，社区形成规则 ===================== -->
+    <section id="page2" class="page">
+        <div class="progress">第 2 部分 / 共 3 部分：有投票阶段</div>
+
+        <div class="intro">
+            <h2>控制问题 2</h2>
+            <p>为了帮助您更好地了解实验规则，请回答以下控制问题。部分题目请在输入框中输入计算结果，单位为财富点数。</p>
+            <p>在有投票阶段，每回合的初始财富均为 <strong>35</strong>。假设您的编号是 <strong>3</strong>，并在不形成多人社区时和标号分别为 <strong>1、4</strong> 的参与者互动。</p>
+            <p>点击“检查答案”后，系统只会提示回答有误的题目，不会显示正确答案。所有问题回答正确后，才可以进入第 3 部分。</p>
+        </div>
+
+        <div class="question-block" id="p2-q1-block">
+            <div class="question-title">1、你_____加入更大的社区：</div>
+            <label><input type="radio" name="p2-q1" value="A"> A、可以</label>
+            <label><input type="radio" name="p2-q1" value="B"> B、不可以</label>
+            <div class="error-msg" id="p2-q1-error">第1题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p2-q2-block">
+            <div class="question-title">2、你_____与标号为 2 的参与者互动：</div>
+            <label><input type="radio" name="p2-q2" value="A"> A、可能</label>
+            <label><input type="radio" name="p2-q2" value="B"> B、不可能</label>
+            <div class="error-msg" id="p2-q2-error">第2题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p2-q3-block">
+            <div class="question-title">3、三人社区的乘数为：</div>
+            <input type="text" id="p2-q3a" inputmode="decimal" placeholder="三人社区乘数">
+            <div class="hint">请在上方输入三人社区乘数。</div>
+
+            <div class="sub-question">
+                <div class="question-title">四人社区的乘数为：</div>
+                <input type="text" id="p2-q3b" inputmode="decimal" placeholder="四人社区乘数">
+                <div class="hint">请在上方输入四人社区乘数。</div>
+            </div>
+
+            <div class="error-msg" id="p2-q3-error">第3题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p2-q4-block">
+            <div class="question-title">4、假如你和 1、4 投票，2 未投票，那么你将参与：</div>
+            <label><input type="radio" name="p2-q4" value="A"> A、两个双人社区</label>
+            <label><input type="radio" name="p2-q4" value="B"> B、一个三人社区</label>
+            <label><input type="radio" name="p2-q4" value="C"> C、一个双人社区和一个三人社区</label>
+            <label><input type="radio" name="p2-q4" value="D"> D、一个四人社区</label>
+            <div class="error-msg" id="p2-q4-error">第4题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p2-q5-block">
+            <div class="question-title">5、假如你和 4 投票，2、1 未投票，那么你将参与：</div>
+            <label><input type="radio" name="p2-q5" value="A"> A、两个双人社区</label>
+            <label><input type="radio" name="p2-q5" value="B"> B、一个三人社区</label>
+            <label><input type="radio" name="p2-q5" value="C"> C、一个双人社区和一个三人社区</label>
+            <label><input type="radio" name="p2-q5" value="D"> D、一个四人社区</label>
+            <div class="error-msg" id="p2-q5-error">第5题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p2-q6-block">
+            <div class="question-title">6、假如你和 1、2 投票，4 未投票，那么你将参与：</div>
+            <label><input type="radio" name="p2-q6" value="A"> A、两个双人社区</label>
+            <label><input type="radio" name="p2-q6" value="B"> B、一个三人社区</label>
+            <label><input type="radio" name="p2-q6" value="C"> C、一个双人社区和一个三人社区</label>
+            <label><input type="radio" name="p2-q6" value="D"> D、一个四人社区</label>
+            <div class="error-msg" id="p2-q6-error">第6题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p2-q7-block">
+            <div class="question-title">7、假如你和 1、2、4 均投票，那么你将参与：</div>
+            <label><input type="radio" name="p2-q7" value="A"> A、两个双人社区</label>
+            <label><input type="radio" name="p2-q7" value="B"> B、一个三人社区</label>
+            <label><input type="radio" name="p2-q7" value="C"> C、一个双人社区和一个三人社区</label>
+            <label><input type="radio" name="p2-q7" value="D"> D、一个四人社区</label>
+            <div class="error-msg" id="p2-q7-error">第7题有误，请重新检查。</div>
+        </div>
+
+        <div class="button-row">
+            <button type="button" class="back-btn" id="back-to-page1-btn">返回控制问题 1</button>
+            <button type="button" class="check-btn" id="p2-check-btn">检查答案</button>
+            <button type="button" class="continue-btn" id="p2-continue-btn">继续进入控制问题 3</button>
+        </div>
+
+        <div class="general-error-msg" id="p2-general-error-msg">
+            仍有题目回答有误，请根据提示重新检查。
+        </div>
+
+        <div class="success-msg" id="p2-success-msg">
+            控制问题 2 已全部回答正确，请点击“继续进入控制问题 3”。
+        </div>
+    </section>
+
+
+    <!-- ===================== 控制问题 3：多人社区收益计算 ===================== -->
+    <section id="page3" class="page">
+        <div class="progress">第 3 部分 / 共 3 部分：多人社区收益计算</div>
+
+        <div class="intro">
+            <h2>控制问题 3</h2>
+            <p>为了帮助您更好地了解实验规则，请回答以下控制问题。部分题目请在输入框中输入计算结果，单位为财富点数。</p>
+            <p>每回合的初始财富均为 <strong>35</strong>。假设您的编号是 <strong>3</strong>，并在不形成多人社区时和标号分别为 <strong>1、4</strong> 的参与者互动。</p>
+            <p>点击“检查答案”后，系统只会提示回答有误的题目，不会显示正确答案。所有需要作答的问题回答正确后，将进入完成界面。</p>
+        </div>
+
+        <div class="question-block" id="p3-q1-block">
+            <div class="question-title">1、假设你和 1、4 形成一个三人社区：</div>
+
+            <div class="sub-question">
+                你向三人社区贡献 20 财富，1、4 均未向三人社区做任何贡献，你最终的收益为：
+                <br>
+                <input type="text" id="p3-q1a" inputmode="decimal" placeholder="请输入数字">
+            </div>
+
+            <div class="sub-question">
+                如果你向三人社区贡献 20 财富，1、4 均向三人社区贡献 10 财富，你最终的收益为：
+                <br>
+                <input type="text" id="p3-q1b" inputmode="decimal" placeholder="请输入数字">
+            </div>
+
+            <div class="error-msg" id="p3-q1-error">第1题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p3-q2-block">
+            <div class="question-title">2、从上述计算可以发现，在你和 1、4 向与你相关的社区投入的总贡献相同时，三人社区下你的收益_____两个双人社区下你的收益（可返回控制问题1查看相应的答案进行比较）：</div>
+            <label><input type="radio" name="p3-q2" value="A"> A、高于</label>
+            <label><input type="radio" name="p3-q2" value="B"> B、等于</label>
+            <label><input type="radio" name="p3-q2" value="C"> C、低于</label>
+            <div class="error-msg" id="p3-q2-error">第2题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p3-q3-block">
+            <div class="question-title">3、在所有人总贡献一样且不为 0 时：</div>
+
+            <div class="sub-question">
+                <strong>四人社区下所有人的总收益_____存在三人社区下所有人的总收益：</strong>
+                <label><input type="radio" name="p3-q3a" value="A"> A、高于</label>
+                <label><input type="radio" name="p3-q3a" value="B"> B、等于</label>
+                <label><input type="radio" name="p3-q3a" value="C"> C、低于</label>
+            </div>
+
+            <div class="sub-question">
+                <strong>存在三人社区下所有人的总收益_____仅存在双人社区下所有人的总收益：</strong>
+                <label><input type="radio" name="p3-q3b" value="A"> A、高于</label>
+                <label><input type="radio" name="p3-q3b" value="B"> B、等于</label>
+                <label><input type="radio" name="p3-q3b" value="C"> C、低于</label>
+            </div>
+
+            <div class="error-msg" id="p3-q3-error">第3题有误，请重新检查。</div>
+        </div>
+
+        <div class="question-block" id="p3-q4-block">
+            <div class="question-title">4、请根据下列情境计算最终收益：</div>
+
+            <div class="sub-question">
+                假设你和 1、4 形成一个三人社区，你向三人社区贡献 20 财富，1、4 均未向三人社区做任何贡献，你最终的收益为：
+                <br>
+                <input type="text" id="p3-q4a" inputmode="decimal" placeholder="请输入数字">
+            </div>
+
+            <div class="sub-question">
+                假设你和 1、2、4 形成一个四人社区，你向四人社区贡献 20 财富，1、2、4 均未向四人社区做任何贡献，你最终的收益为：
+                <br>
+                <input type="text" id="p3-q4b" inputmode="decimal" placeholder="请输入数字">
+            </div>
+
+            <div class="error-msg" id="p3-q4-error">第4题有误，请重新检查。</div>
+        </div>
+
+        <div class="info-block">
+            <strong>5、规则理解提示：</strong>
+            <p>综上，虽然进入更大的社区可能提升潜在的总收益，但你的个人收益受他人的影响可能降低，因为你的贡献可能让部分搭便车的人受益，你需要谨慎选择是否进入多人社区。</p>
+        </div>
+
+        <div class="question-block" id="p3-q6-block">
+            <div class="question-title">6、假设你和 1、2 形成一个三人社区：</div>
+
+            <div class="sub-question">
+                你向 1-2-3 三人社区贡献 20 财富，向 3-4 双人社区贡献 10 财富，1、2 均未向 1-2-3 三人社区做任何贡献，4 向双人社区贡献 10 财富，你最终的收益为：
+                <br>
+                <input type="text" id="p3-q6a" inputmode="decimal" placeholder="请输入数字">
+            </div>
+
+            <div class="sub-question">
+                你向 1-2-3 三人社区贡献 20 财富，向 3-4 双人社区贡献 10 财富，1、2 均向 1-2-3 三人社区贡献 10 财富，4 未向 3-4 双人社区做任何贡献，你最终的收益为：
+                <br>
+                <input type="text" id="p3-q6b" inputmode="decimal" placeholder="请输入数字">
+            </div>
+
+            <div class="error-msg" id="p3-q6-error">第6题有误，请重新检查。</div>
+        </div>
+
+        <div class="info-block">
+            <strong>7、规则理解提示：</strong>
+            <p>综上，注意你参与的社区可能会有不同的人数，三人社区中社区产生的财富平分给三人，双人社区中社区产生的财富平分给双人。</p>
+        </div>
+
+        <div class="button-row">
+            <button type="button" class="back-btn" id="back-to-page2-btn">返回控制问题 2</button>
+            <button type="button" class="check-btn" id="p3-check-btn">检查答案</button>
+            <button type="button" class="continue-btn" id="p3-continue-btn">完成</button>
+        </div>
+
+        <div class="general-error-msg" id="p3-general-error-msg">
+            仍有题目回答有误，请根据提示重新检查。
+        </div>
+
+        <div class="success-msg" id="p3-success-msg">
+            控制问题 3 已全部回答正确，请点击“完成”。
+        </div>
+    </section>
+
+
+    <!-- ===================== 完成界面 ===================== -->
+    <section id="finish-page" class="finish-page">
+        <div class="finish-message">恭喜你完成所有控制问题，可以参与实验了！</div>
+    </section>
+
+
+    <script>
+        const correctAnswersPage1 = {
+            q1: "B",
+            q2: "B",
+            q3: 1.5,
+            q4: 35,
+            q5: 32.5,
+            q6: 30,
+            q7: 30,
+            q8a: "C",
+            q8b: "B",
+            q9: 37.5,
+            q10: 45,
+            q11: "A",
+            q12: "A"
+        };
+
+        const correctAnswersPage2 = {
+            q1: "A",
+            q2: "A",
+            q3a: 1.5,
+            q3b: 1.5,
+            q4: "B",
+            q5: "A",
+            q6: "C",
+            q7: "D"
+        };
+
+        const correctAnswersPage3 = {
+            q1a: 25,
+            q1b: 35,
+            q2: "C",
+            q3a: "B",
+            q3b: "B",
+            q4a: 25,
+            q4b: 22.5,
+            q6a: 30,
+            q6b: 32.5
+        };
+
+        function getRadioValue(name) {
+            const selected = document.querySelector('input[name="' + name + '"]:checked');
+            return selected ? selected.value : "";
+        }
+
+        function normalizeNumber(rawValue) {
+            if (rawValue === null || rawValue === undefined) {
+                return NaN;
+            }
+
+            const cleaned = String(rawValue)
+                .trim()
+                .replace(/，/g, ".")
+                .replace(/。/g, ".")
+                .replace(/,/g, "")
+                .replace(/\s+/g, "");
+
+            if (cleaned === "") {
+                return NaN;
+            }
+
+            return Number(cleaned);
+        }
+
+        function getNumberValue(id) {
+            const input = document.getElementById(id);
+            return input ? normalizeNumber(input.value) : NaN;
+        }
+
+        function isNumberCorrect(actual, expected) {
+            if (Number.isNaN(actual)) {
+                return false;
+            }
+            return Math.abs(actual - expected) < 0.000001;
+        }
+
+        function setQuestionStatus(questionId, isWrong) {
+            const block = document.getElementById(questionId + "-block");
+            const error = document.getElementById(questionId + "-error");
+
+            if (!block || !error) {
+                console.log("找不到对应题目元素：", questionId);
+                return;
+            }
+
+            if (isWrong) {
+                block.classList.add("wrong");
+                error.style.display = "block";
+            } else {
+                block.classList.remove("wrong");
+                error.style.display = "none";
+            }
+        }
+
+        function switchPage(targetPageId) {
+            document.querySelectorAll(".page").forEach(function (page) {
+                page.classList.remove("active");
+            });
+            document.getElementById("finish-page").classList.remove("active");
+
+            document.getElementById(targetPageId).classList.add("active");
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+
+        function showFinishPage() {
+            document.querySelectorAll(".page").forEach(function (page) {
+                page.classList.remove("active");
+            });
+            document.getElementById("finish-page").classList.add("active");
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+
+        function checkPage1() {
+            const answers = {
+                q1: getRadioValue("p1-q1"),
+                q2: getRadioValue("p1-q2"),
+                q3: getNumberValue("p1-q3"),
+                q4: getNumberValue("p1-q4"),
+                q5: getNumberValue("p1-q5"),
+                q6: getNumberValue("p1-q6"),
+                q7: getNumberValue("p1-q7"),
+                q8a: getRadioValue("p1-q8a"),
+                q8b: getRadioValue("p1-q8b"),
+                q9: getNumberValue("p1-q9"),
+                q10: getNumberValue("p1-q10"),
+                q11: getRadioValue("p1-q11"),
+                q12: getRadioValue("p1-q12")
+            };
+
+            const errors = {
+                q1: answers.q1 !== correctAnswersPage1.q1,
+                q2: answers.q2 !== correctAnswersPage1.q2,
+                q3: !isNumberCorrect(answers.q3, correctAnswersPage1.q3),
+                q4: !isNumberCorrect(answers.q4, correctAnswersPage1.q4),
+                q5: !isNumberCorrect(answers.q5, correctAnswersPage1.q5),
+                q6: !isNumberCorrect(answers.q6, correctAnswersPage1.q6),
+                q7: !isNumberCorrect(answers.q7, correctAnswersPage1.q7),
+                q8: answers.q8a !== correctAnswersPage1.q8a || answers.q8b !== correctAnswersPage1.q8b,
+                q9: !isNumberCorrect(answers.q9, correctAnswersPage1.q9),
+                q10: !isNumberCorrect(answers.q10, correctAnswersPage1.q10),
+                q11: answers.q11 !== correctAnswersPage1.q11,
+                q12: answers.q12 !== correctAnswersPage1.q12
+            };
+
+            setQuestionStatus("p1-q1", errors.q1);
+            setQuestionStatus("p1-q2", errors.q2);
+            setQuestionStatus("p1-q3", errors.q3);
+            setQuestionStatus("p1-q4", errors.q4);
+            setQuestionStatus("p1-q5", errors.q5);
+            setQuestionStatus("p1-q6", errors.q6);
+            setQuestionStatus("p1-q7", errors.q7);
+            setQuestionStatus("p1-q8", errors.q8);
+            setQuestionStatus("p1-q9", errors.q9);
+            setQuestionStatus("p1-q10", errors.q10);
+            setQuestionStatus("p1-q11", errors.q11);
+            setQuestionStatus("p1-q12", errors.q12);
+
+            const hasError = Object.values(errors).some(Boolean);
+
+            document.getElementById("p1-general-error-msg").style.display = hasError ? "block" : "none";
+            document.getElementById("p1-success-msg").style.display = hasError ? "none" : "block";
+            document.getElementById("p1-continue-btn").style.display = hasError ? "none" : "inline-block";
+
+            if (!hasError) {
+                document.getElementById("p1-success-msg").scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            }
+        }
+
+        function checkPage2() {
+            const answers = {
+                q1: getRadioValue("p2-q1"),
+                q2: getRadioValue("p2-q2"),
+                q3a: getNumberValue("p2-q3a"),
+                q3b: getNumberValue("p2-q3b"),
+                q4: getRadioValue("p2-q4"),
+                q5: getRadioValue("p2-q5"),
+                q6: getRadioValue("p2-q6"),
+                q7: getRadioValue("p2-q7")
+            };
+
+            const errors = {
+                q1: answers.q1 !== correctAnswersPage2.q1,
+                q2: answers.q2 !== correctAnswersPage2.q2,
+                q3: !isNumberCorrect(answers.q3a, correctAnswersPage2.q3a) || !isNumberCorrect(answers.q3b, correctAnswersPage2.q3b),
+                q4: answers.q4 !== correctAnswersPage2.q4,
+                q5: answers.q5 !== correctAnswersPage2.q5,
+                q6: answers.q6 !== correctAnswersPage2.q6,
+                q7: answers.q7 !== correctAnswersPage2.q7
+            };
+
+            setQuestionStatus("p2-q1", errors.q1);
+            setQuestionStatus("p2-q2", errors.q2);
+            setQuestionStatus("p2-q3", errors.q3);
+            setQuestionStatus("p2-q4", errors.q4);
+            setQuestionStatus("p2-q5", errors.q5);
+            setQuestionStatus("p2-q6", errors.q6);
+            setQuestionStatus("p2-q7", errors.q7);
+
+            const hasError = Object.values(errors).some(Boolean);
+
+            document.getElementById("p2-general-error-msg").style.display = hasError ? "block" : "none";
+            document.getElementById("p2-success-msg").style.display = hasError ? "none" : "block";
+            document.getElementById("p2-continue-btn").style.display = hasError ? "none" : "inline-block";
+
+            if (!hasError) {
+                document.getElementById("p2-success-msg").scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            }
+        }
+
+        function checkPage3() {
+            const answers = {
+                q1a: getNumberValue("p3-q1a"),
+                q1b: getNumberValue("p3-q1b"),
+                q2: getRadioValue("p3-q2"),
+                q3a: getRadioValue("p3-q3a"),
+                q3b: getRadioValue("p3-q3b"),
+                q4a: getNumberValue("p3-q4a"),
+                q4b: getNumberValue("p3-q4b"),
+                q6a: getNumberValue("p3-q6a"),
+                q6b: getNumberValue("p3-q6b")
+            };
+
+            const errors = {
+                q1: !isNumberCorrect(answers.q1a, correctAnswersPage3.q1a) || !isNumberCorrect(answers.q1b, correctAnswersPage3.q1b),
+                q2: answers.q2 !== correctAnswersPage3.q2,
+                q3: answers.q3a !== correctAnswersPage3.q3a || answers.q3b !== correctAnswersPage3.q3b,
+                q4: !isNumberCorrect(answers.q4a, correctAnswersPage3.q4a) || !isNumberCorrect(answers.q4b, correctAnswersPage3.q4b),
+                q6: !isNumberCorrect(answers.q6a, correctAnswersPage3.q6a) || !isNumberCorrect(answers.q6b, correctAnswersPage3.q6b)
+            };
+
+            setQuestionStatus("p3-q1", errors.q1);
+            setQuestionStatus("p3-q2", errors.q2);
+            setQuestionStatus("p3-q3", errors.q3);
+            setQuestionStatus("p3-q4", errors.q4);
+            setQuestionStatus("p3-q6", errors.q6);
+
+            const hasError = Object.values(errors).some(Boolean);
+
+            document.getElementById("p3-general-error-msg").style.display = hasError ? "block" : "none";
+            document.getElementById("p3-success-msg").style.display = hasError ? "none" : "block";
+            document.getElementById("p3-continue-btn").style.display = hasError ? "none" : "inline-block";
+
+            if (!hasError) {
+                document.getElementById("p3-success-msg").scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            }
+        }
+
+        document.getElementById("p1-check-btn").addEventListener("click", checkPage1);
+
+        document.getElementById("p1-continue-btn").addEventListener("click", function () {
+            switchPage("page2");
+        });
+
+        document.getElementById("back-to-page1-btn").addEventListener("click", function () {
+            switchPage("page1");
+        });
+
+        document.getElementById("p2-check-btn").addEventListener("click", checkPage2);
+
+        document.getElementById("p2-continue-btn").addEventListener("click", function () {
+            switchPage("page3");
+        });
+
+        document.getElementById("back-to-page2-btn").addEventListener("click", function () {
+            switchPage("page2");
+        });
+
+        document.getElementById("p3-check-btn").addEventListener("click", checkPage3);
+
+        document.getElementById("p3-continue-btn").addEventListener("click", function () {
+            showFinishPage();
+        });
+    </script>
+
+</body>
+</html>
